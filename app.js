@@ -328,6 +328,7 @@ let juego = new Juego()
 
 function setup() {
     createCanvas(1000, 600)
+    
 }
 
 function draw() {
@@ -339,3 +340,20 @@ function keyPressed() {
         juego.reiniciarJuego()
     }
 }
+
+const paddleSound = new Audio('sounds/paddle_Hit.wav');
+const lostSound = new Audio('sounds/Game_lost.wav');
+
+
+function checkCollision() {
+    if (ballHitsPaddle) {
+        
+        paddleSound.currentTime = 0;
+        paddleSound.play();
+    }
+    if (ballHitsBrick) {
+        lostSound.currentTime = 0;
+        lostSound.play();
+    }
+}
+
