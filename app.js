@@ -1,70 +1,3 @@
-// Identificar las necesarias para arknoid
-// Classes: Bloque, pelota, jugador/pala, juego
-
-// Bloque:rect
-// Attributos:
-
-// ancho
-// alto
-// x
-// y
-// color
-// visible(true/false)
-// vidas
-
-// mostrar()->condiciones con visible
-// soltarObjecto()
-
-// Pelota
-// Atributos:
-
-// radio
-// x
-// y
-// color
-// vx
-// vy
-
-// metodos
-
-// rebote()
-// mover()
-// mostrar()
-// perder()
-
-// pala/jugador
-// Atributos
-// ancho
-// alto
-// x
-// y
-// velocidad
-
-// metodos
-// mover()
-// mostrar()
-
-// Juego
-// Atributos:
-
-// Juagador
-// Bloques
-// Pelota
-// estado(true/false)
-// puntuacion
-// vidas
-// TextoPuntuacion
-
-// Metodos:
-// EmpezarJuego()->empezar de 0
-// PerderVida()->reinciar pala/bola
-// GanarMapa()
-// MostrarElemJuego()
-
-
-
-
-
 class Bloque {
     constructor(x, y, w, h) {
         this.x = x
@@ -73,37 +6,12 @@ class Bloque {
         this.h = h
         this.color = "white"
         this.visible = true
-       
     }
     
     mostrar() {
         if (!this.visible) return
         fill(this.color)
         rect(this.x, this.y, this.w, this.h)
-    }
-}
-
-class PowerUp {
-    constructor(x, y) {
-        this.x = x
-        this.y = y
-        this.w = 15
-        this.h = 15
-        this.color = "gold"
-        this.activo = true
-    }
-    
-    mostrar() {
-        if (!this.activo) return
-        fill(this.color)
-        rect(this.x, this.y, this.w, this.h)
-        fill("white")
-        textSize(10)
-        text("", this.x + 2, this.y + 12)
-    }
-    
-    mover() {
-        this.y += 2
     }
 }
 
@@ -118,7 +26,6 @@ class Pelota {
         this.visible = true
         this.activeMovimiento = false
         this.tiempoReinicio = 0
-       
     }
     
     mostrar() {
@@ -192,55 +99,89 @@ class Jugador {
     }
 }
 
+class Menu {
+    constructor() {
+        this.activo = true
+    }
+    
+    mostrar() {
+        background(63, 197, 212)
+        fill("black")
+        textSize(60)
+        text("ARKANOID", 300, 250)
+        
+        textSize(30)
+        fill("red")
+        text("JUGAR", 450, 350)
+        
+        textSize(15)
+        fill("black")
+        text("Presiona ENTER para empezar", 350, 450)
+    }
+    
+    keyPressed() {
+        if (key === 'Enter') {
+            this.activo = false
+        }
+    }
+}
+
 class Juego {
     constructor() {
-        this.jugador = new Jugador(500, 500, 150, 10)
+        this.jugador = new Jugador(500, 550, 150, 10)
         this.pelota = new Pelota(500, 300, 10)
         this.bloques = []
-        this.powerUps = []  // Array for power-ups
-        
-        let filas = 5
-        let columnas = 10
-        let anchoBloque = 70
-        let altoBloque = 18
-        let inicioX = 30
-        let inicioY = 80
-        let espacio = 8
-       
-        
-        let coloresFilas = ["red", "orange", "yellow", "green", "blue"]
-        
-        for (let fila = 0; fila < filas; fila++) {
-            for (let col = 0; col < columnas; col++) {
-                let x = inicioX + col * (anchoBloque + espacio)
-                let y = inicioY + fila * (altoBloque + espacio)
-                let bloque = new Bloque(x, y, anchoBloque, altoBloque)
-                bloque.color = coloresFilas[fila]
-                this.bloques.push(bloque)
-            }
-        }
+        this.nivel = 1
+        this.crearBloques()
         
         this.estado = true
         this.puntuacion = 0
         this.vidas = 3
     }
     
-    perderVida() {
+    crearBloques() {
+        this.bloques = []
+        let filas = 5
+        let columnas = 12
+        let anchoBloque = 70
+        let altoBloque = 18
+        let inicioX = 30
+        let inicioY = 60
+        let espacio = 8
+       
+        let colores = ["red", "orange", "yellow", "green", "blue"]
         
+        for (let fila = 0; fila < filas; fila++) {
+            for (let col = 0; col < columnas; col++) {
+                let x = inicioX + col * (anchoBloque + espacio)
+                let y = inicioY + fila * (altoBloque + espacio)
+                let bloque = new Bloque(x, y, anchoBloque, altoBloque)
+                bloque.color = colores[fila % colores.length]
+                this.bloques.push(bloque)
+            }
+        }
+    }
+    
+    perderVida() {
         if (this.vidas > 0 && this.estado) {
             this.vidas--
             this.pelota.reiniciar()
         }
-        
        
         if (this.vidas <= 0) {
             this.estado = false
         }
     }
     
-    ganarMapa() {
+    siguienteNivel() {
         if (this.bloques.every(bloque => !bloque.visible)) {
-            this.estado = false
+            if (this.nivel < 3) {
+                this.nivel++
+                this.crearBloques()
+                this.pelota.reiniciar()
+            } else {
+                this.estado = false
+            }
         }
     }
     
@@ -248,12 +189,11 @@ class Juego {
         background(63, 197, 212)
         
         if (this.estado) {
-          
             fill("black")
             textSize(20)
             text("Puntuación: " + this.puntuacion, 20, 30)
-            
-            text("Vidas: " + this.vidas, 900, 30)
+            text("Vidas: " + this.vidas, 750, 30)
+            text("Nivel: " + this.nivel, 900, 30)
             
             this.pelota.mover()
             this.pelota.mostrar()
@@ -265,95 +205,84 @@ class Juego {
                         bloque.visible = false
                         this.puntuacion += 10
                         this.pelota.vy *= -1
-                        
-                        if (random() < 0.2) {
-                            this.powerUps.push(new PowerUp(bloque.x + bloque.w/2, bloque.y))
-                        }
                     }
-                }
-            })
-            
-         
-            this.powerUps.forEach((power, index) => {
-                power.mover()
-                power.mostrar()
-              
-                if (power.y > height) {
-                    this.powerUps.splice(index, 1)
                 }
             })
             
             this.pelota.rebotarPala(this.jugador)
             this.jugador.mostrarPala()
             this.jugador.moverPlata()
-            this.ganarMapa()
+            this.siguienteNivel()
             
             if (this.pelota.y + this.pelota.r / 2 > height) {
                 this.perderVida()
             }
         } else {
-          
             fill("black")
-            textSize(40)
-            text("GAME OVER", 350, 300)
+            if (this.nivel >= 3 && this.bloques.every(b => !b.visible)) {
+                textSize(40)
+                text("¡GANASTE!", 350, 250)
+            } else {
+                textSize(40)
+                text("GAME OVER", 350, 250)
+            }
             textSize(20)
-            text("Puntuación final: " + this.puntuacion, 380, 350)
-           
-            textSize(15)
-            text("Presiona Enter para reiniciar", 400, 400)
+            text("Puntuación: " + this.puntuacion, 400, 320)
+            
+            // PLAY AGAIN OPTIONS
+            textSize(25)
+            fill("red")
+            text("¿JUGAR DE NUEVO?", 370, 400)
+            
+            textSize(20)
+            fill("black")
+            text("Presiona R para Reiniciar", 370, 450)
+            text("Presiona M para Menú", 390, 490)
         }
     }
    
     reiniciarJuego() {
         this.vidas = 3
         this.puntuacion = 0
+        this.nivel = 1
         this.estado = true
         this.pelota.reiniciar()
-        this.powerUps = [] 
-        
-        this.bloques.forEach(bloque => {
-            bloque.visible = true
-        })
+        this.crearBloques()
     }
 }
 
-// let sound;
-// function preload() {
-//     soundFormats("wav");
-//     mySound = loadSound("healsound.wav");
-// }
-
-let juego = new Juego()
-
+let juego
+let menu
+let estadoJuego = "MENU"
 
 function setup() {
     createCanvas(1000, 600)
-    
+    menu = new Menu()
 }
 
 function draw() {
-    juego.mostrarElemJuego()
+    if (estadoJuego === "MENU") {
+        menu.mostrar()
+    } else if (estadoJuego === "JUGANDO") {
+        juego.mostrarElemJuego()
+    }
 }
 
 function keyPressed() {
-    if (key === 'Enter' || key === 'Enter') {
-        juego.reiniciarJuego()
-    }
-}
-
-const paddleSound = new Audio('sounds/paddle_Hit.wav');
-const lostSound = new Audio('sounds/Game_lost.wav');
-
-
-function checkCollision() {
-    if (ballHitsPaddle) {
+    if (estadoJuego === "MENU") {
+        menu.keyPressed()
+        if (!menu.activo) {
+            estadoJuego = "JUGANDO"
+            juego = new Juego()
+        }
+    } else if (estadoJuego === "JUGANDO") {
+        if (key === 'm' || key === 'M') {
+            estadoJuego = "MENU"
+            menu.activo = true
+        }
         
-        paddleSound.currentTime = 0;
-        paddleSound.play();
-    }
-    if (ballHitsBrick) {
-        lostSound.currentTime = 0;
-        lostSound.play();
+        if (key === 'r' || key === 'R') {
+            juego.reiniciarJuego()
+        }
     }
 }
-
