@@ -54,14 +54,14 @@ class Pelota {
         }
     }
     
-    reiniciar() {
-        this.x = 500
-        this.y = 300
-        this.vx = 0
-        this.vy = 0
-        this.activeMovimiento = false
-        this.tiempoReinicio = millis()
-    }
+   reiniciar() {
+    this.x = 500  
+    this.y = 300 
+    this.vx = 0
+    this.vy = 0
+    this.activeMovimiento = false
+    this.tiempoReinicio = millis()
+}
     
     rebotar() {
         if(this.x - this.r/2 < 0 || this.x + this.r/2 > width){
@@ -137,6 +137,7 @@ class Juego {
         this.y = y
         this.w = w
         this.h = h
+        this.vidas = 3
     }
 }
 
@@ -172,6 +173,8 @@ let bloques = [
     new Bloque(820, 130, 100, 25, "cyan")
 ]
 
+let juego = new Juego(0, 0, 1000, 600)  
+
 function setup() {
     createCanvas(1000, 600)
 }
@@ -190,4 +193,21 @@ function draw() {
     
     pala.mostrarPala()
     pala.moverPlata()
+    
+    if (pelota.y > height) {
+    juego.vidas--         
+    pelota.reiniciar()
+}
+
+ fill(0)
+ textSize(20)
+ text("Vidas: " + juego.vidas, 20, 30) 
+
+   
+    if (juego.vidas <= 0) {
+        noLoop()
+        textSize(40)
+        textAlign(CENTER, CENTER)
+        text("GAME OVER", width/2, height/2)
+    }
 }
