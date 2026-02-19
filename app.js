@@ -101,11 +101,13 @@ class Pelota {
             }
             
             bloque.visible = false
+             juego.puntuacion += 10 
             colision = true
         }
         
         return colision
     }
+    
 }
 
 class Pala {
@@ -138,6 +140,7 @@ class Juego {
         this.w = w
         this.h = h
         this.vidas = 3
+         this.puntuacion = 0
     }
 }
 
@@ -145,6 +148,17 @@ let pelota = new Pelota(500, 300, 10)
 let pala = new Pala(500, 500, 150, 10)
 
 let bloques = [
+    
+     new Bloque(50, 90, 100, 25, "red"),
+    new Bloque(160, 90, 100, 25, "orange"),
+    new Bloque(270, 90, 100, 25, "yellow"),
+    new Bloque(380, 90, 100, 25, "green"),
+    new Bloque(490, 90, 100, 25, "blue"),
+    new Bloque(600, 90, 100, 25, "purple"),
+    new Bloque(710, 90, 100, 25, "pink"),
+    new Bloque(820, 90, 100, 25, "cyan"),   
+    
+  
     new Bloque(50, 50, 100, 25, "red"),
     new Bloque(160, 50, 100, 25, "orange"),
     new Bloque(270, 50, 100, 25, "yellow"),
@@ -153,15 +167,6 @@ let bloques = [
     new Bloque(600, 50, 100, 25, "purple"),
     new Bloque(710, 50, 100, 25, "pink"),
     new Bloque(820, 50, 100, 25, "cyan"),
-    
-    new Bloque(50, 90, 100, 25, "red"),
-    new Bloque(160, 90, 100, 25, "orange"),
-    new Bloque(270, 90, 100, 25, "yellow"),
-    new Bloque(380, 90, 100, 25, "green"),
-    new Bloque(490, 90, 100, 25, "blue"),
-    new Bloque(600, 90, 100, 25, "purple"),
-    new Bloque(710, 90, 100, 25, "pink"),
-    new Bloque(820, 90, 100, 25, "cyan"),
     
     new Bloque(50, 130, 100, 25, "red"),
     new Bloque(160, 130, 100, 25, "orange"),
@@ -172,8 +177,8 @@ let bloques = [
     new Bloque(710, 130, 100, 25, "pink"),
     new Bloque(820, 130, 100, 25, "cyan")
 ]
+let juego = new Juego(0, 0, 1000, 600)
 
-let juego = new Juego(0, 0, 1000, 600)  
 
 function setup() {
     createCanvas(1000, 600)
@@ -199,15 +204,93 @@ function draw() {
     pelota.reiniciar()
 }
 
+
  fill(0)
  textSize(20)
  text("Vidas: " + juego.vidas, 20, 30) 
 
+   if (juego.vidas <= 0) {
    
-    if (juego.vidas <= 0) {
-        noLoop()
-        textSize(40)
+    background(63, 197, 212)
+    textSize(50)
+    textAlign(CENTER, CENTER)
+    fill("red")
+    text("GAME OVER", width/2, height/2 - 40)
+    
+    textSize(25)
+    fill("black")
+    text("Press Enter to restart", width/2, height/2 + 20)
+    fill(0)
+    textSize(20)
+    text("Vidas: " + juego.vidas, 20, 30) 
+    fill(0)
+    text("Puntuación: " + juego.puntuacion, 20, 60)  
+    
+    noLoop()
+}
+}
+function reiniciarJuego() {
+    juego.vidas = 3
+    juego.puntuacion = 0
+    pelota.reiniciar()
+   
+    for(let bloque of bloques) {
+        bloque.visible = true
+    }
+    
+    loop()
+}
+function keyPressed() {
+    if (key === 'Enter') {
+        reiniciarJuego()
+    }
+}
+function draw() {
+    background(63, 197, 212)
+    
+    if (juego.vidas > 0) {
+       
+        pelota.mover()
+        pelota.mostrar()
+        pelota.colisionPala(pala)
+        
+        for(let i = 0; i < bloques.length; i++) {
+            bloques[i].mostrar()
+            pelota.colisionBloque(bloques[i])
+        }
+        
+        pala.mostrarPala()
+        pala.moverPlata()
+        
+        if (pelota.y > height) {
+            juego.vidas--         
+            pelota.reiniciar()
+        }
+        
+       
+        fill(0)
+        textSize(20)
+        textAlign(LEFT, TOP)
+  
+        text("Vidas: " + juego.vidas, 20, 30)
+        text("Puntuación: " + juego.puntuacion, width - 150, 30)
+        
+    } else {
+     
+        background(63, 197, 212)
+        textSize(50)
         textAlign(CENTER, CENTER)
-        text("GAME OVER", width/2, height/2)
+        fill("red")
+        text("GAME OVER", width/2, height/2 - 40)
+        
+        textSize(25)
+        fill("black")
+        text("Press Enter to restart", width/2, height/2 + 20)
+        
+       
+        textSize(20)
+        text("Puntuación final: " + juego.puntuacion, width/2, height/2 + 50)
+        
+        noLoop()
     }
 }
